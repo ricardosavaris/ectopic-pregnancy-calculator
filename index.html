@@ -564,8 +564,8 @@
             const change = ((hcg2 - hcg1) / hcg1) * 100;
             
             if (change > 0) return 'any_rise';
-            if (change >= -35) return 'reduction_1_35';
-            if (change >= -50) return 'reduction_35_50';
+            if (change > -35) return 'reduction_1_35';
+            if (change > -50) return 'reduction_35_50';
             return 'reduction_gt_50';
         }
 
@@ -614,7 +614,7 @@
             };
             consultationData.posttest1 = posttestProbability;
 
-            displayResult(1, posttestPercent);
+            displayResult(1, posttestPercent, null, posttestProbability * 100);
         }
 
         function calculateConsultation2() {
@@ -640,8 +640,7 @@
 
             // Calculate adjusted pretest probability
             const rawPretest = pretestProb[symptoms][riskFactor];
-            const adjustedPretest = (1 - consultationData.posttest1) * rawPretest / 
-                                   ((1 - consultationData.posttest1) * rawPretest + consultationData.posttest1 * (1 - rawPretest));
+            const adjustedPretest = (1 - consultationData.posttest1) * rawPretest + consultationData.posttest1;
             
             let pretestOdds = calculatePretestOdds(adjustedPretest);
 
@@ -671,7 +670,7 @@
             };
             consultationData.posttest2 = posttestProbability;
 
-            displayResult(2, posttestPercent);
+            displayResult(2, posttestPercent, null, posttestProbability * 100);
         }
 
         function calculateConsultation3() {
@@ -697,8 +696,7 @@
 
             // Calculate adjusted pretest probability
             const rawPretest = pretestProb[symptoms][riskFactor];
-            const adjustedPretest = (1 - consultationData.posttest2) * rawPretest / 
-                                   ((1 - consultationData.posttest2) * rawPretest + consultationData.posttest2 * (1 - rawPretest));
+            const adjustedPretest = (1 - consultationData.posttest2) * rawPretest + consultationData.posttest2;
             
             let pretestOdds = calculatePretestOdds(adjustedPretest);
 
@@ -721,10 +719,10 @@
             const posttestProbability = calculatePosttestProbability(posttestOdds);
             const posttestPercent = (posttestProbability * 100).toFixed(1);
 
-            displayResult(3, posttestPercent);
+            displayResult(3, posttestPercent, null, posttestProbability * 100);
         }
 
-        function displayResult(consultation, probability, customMessage = null) {
+        function displayResult(consultation, probability, customMessage = null, exactPercent = null) {
             const resultDiv = document.getElementById(`result${consultation}`);
             resultDiv.classList.remove('hidden');
 
@@ -740,12 +738,13 @@
                 return;
             }
 
-            const prob = parseFloat(probability);
+            // Thresholds use the unrounded value: < 1% excludes, >= 95% confirms (Link et al., 2023)
+            const prob = exactPercent !== null ? exactPercent : parseFloat(probability);
 
             if (prob >= 95) {
                 riskClass = 'high-risk';
                 management = 'High probability of ectopic pregnancy. Consider immediate intervention (surgery or medical management with methotrexate based on clinical criteria).';
-            } else if (prob <= 1) {
+            } else if (prob < 1) {
                 riskClass = '';
                 management = 'Ectopic pregnancy effectively ruled out. Follow standard obstetric care.';
             } else {
@@ -798,7 +797,7 @@
                     [1, 2, 3].forEach(num => {
                         const elem = document.getElementById(`${field}${num}`);
                         if (elem) {
-                            elem.value = '';
+                            elem.value = field === 'riskfactor' ? 'no' : '';
                         }
                     });
                 });
