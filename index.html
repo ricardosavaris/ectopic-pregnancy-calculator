@@ -746,7 +746,7 @@
                 management = 'High probability of ectopic pregnancy. Consider immediate intervention (surgery or medical management with methotrexate based on clinical criteria).';
             } else if (prob < 1) {
                 riskClass = '';
-                management = 'Ectopic pregnancy effectively ruled out. Follow standard obstetric care.';
+                management = 'Low probability, but pregnancy location not confirmed. Repeat hCG and TVUS until the location is established.';
             } else {
                 riskClass = 'moderate-risk';
                 management = 'Inconclusive result. Schedule follow-up consultation in 48-72 hours with repeat TVUS and hCG measurement.';
@@ -761,7 +761,7 @@
             resultDiv.innerHTML = `
                 <div class="result-box ${riskClass}">
                     <div style="font-size: 1.1rem; font-weight: 600;">Probability of Ectopic Pregnancy</div>
-                    <div class="probability-value">${probability}%</div>
+                    <div class="probability-value">${prob < 1 ? '&lt;1' : Math.min(prob, 99).toFixed(1)}%</div>
                     <div class="management-text">Management Recommendation:</div>
                     <div style="margin-top: 10px;">${management}</div>
                 </div>
